@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Super Gestor Pro - Sistema Completo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00ff88, #ffd700);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a2e;
+            border: none;
+            color: #888;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #00ff88, #ffd700);
+            color: #000;
+        }
+
+        /* Panels */
+        .panel {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 20px;
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.2s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Forms */
+        label {
+            display: block;
+            font-size: 12px;
+            color: #ffd700;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a3e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+
+        button {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            border: none;
+            color: #000;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Cards */
+        .card {
+            background: #0f0f1a;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 3px solid #00ff88;
+        }
+
+        .card.vencido {
+            border-left-color: #ff4757;
+            background: rgba(255, 71, 87, 0.05);
+        }
+
+        .card h3 {
+            font-size: 16px;
+            color: #00ff88;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: #aaa;
+            margin: 5px 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-card {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            border: 1px solid;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Financeiro */
+        .fin-card {
+            background: #0f0f1a;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .fin-card .label {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .fin-card .value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { bottom: -50px; opacity: 0; }
+            to { bottom: 20px; opacity: 1; }
+        }
+
+        /* Empty state */
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">⚡ SUPER GESTOR PRO</div>
+</div>
+
+<div class="tabs">
+    <button class="tab active" onclick="switchTab('cadastro')">➕ NOVO</button>
+    <button class="tab" onclick="switchTab('lista')">👥 CLIENTES</button>
+    <button class="tab" onclick="switchTab('caixa')">💰 CAIXA</button>
+</div>
+
+<!-- Painel Cadastro -->
+<div id="panel-cadastro" class="panel active">
+    <input type="hidden" id="edit-id">
+    
+    <label>👤 NOME</label>
+    <input type="text" id="nome" placeholder="Nome do cliente">
+    
+    <label>📱 WHATSAPP</label>
+    <input type="tel" id="whatsapp" placeholder="11999999999">
+    <small style="color:#888; font-size:11px;">Apenas números com DDD</small>
+    
+    <label>📅 VENCIMENTO</label>
+    <input type="date" id="vencimento">
+    
+    <label>📺 APP</label>
+    <input type="text" id="app" placeholder="XCIPTV, TV Express...">
+    
+    <label>🖥️ SERVIDOR</label>
+    <input type="text" id="servidor" placeholder="Servidor">
+    
+    <label>🔑 ACESSO</label>
+    <input type="text" id="acesso" placeholder="MAC ou usuário">
+    
+    <label>💰 CUSTO (R$)</label>
+    <input type="number" id="custo" step="0.01" placeholder="0,00">
+    
+    <label>💵 VENDA (R$)</label>
+    <input type="number" id="venda" step="0.01" placeholder="0,00">
+    
+    <button class="btn-primary" onclick="salvarCliente()">💾 SALVAR</button>
+</div>
+
+<!-- Painel Lista -->
+<div id="panel-lista" class="panel">
+    <div id="lista-clientes"></div>
+</div>
+
+<!-- Painel Caixa -->
+<div id="panel-caixa" class="panel">
+    <div class="fin-card">
+        <div class="label">📈 FATURAMENTO</div>
+        <div class="value" style="color: #54a0ff;">R$ <span id="total-vendas">0.00</span></div>
+    </div>
+    <div class="fin-card">
+        <div class="label">📉 CUSTOS</div>
+        <div class="value" style="color: #ff4757;">R$ <span id="total-custos">0.00</span></div>
+    </div>
+    <div class="fin-card">
+        <div class="label">💎 LUCRO</div>
+        <div class="value" style="color: #00ff88;">R$ <span id="total-lucro">0.00</span></div>
+    </div>
+    <button class="btn-primary" onclick="recarregarSistema()" style="background: #ff9f43; color:#fff;">🔄 RECARREGAR</button>
+</div>
+
+<script>
+    // Banco de dados
+    let clientes = [];
+    
+    // Carregar dados
+    function carregarDados() {
+        const dados = localStorage.getItem('super_gestor_db');
+        if(dados) {
+            clientes = JSON.parse(dados);
+        } else {
+            // Dados de exemplo
+            clientes = [
+                {
+                    id: 1,
+                    nome: "João Silva",
+                    whatsapp: "11999999999",
+                    vencimento: new Date().toISOString().split('T')[0],
+                    app: "XCIPTV",
+                    servidor: "Servidor 01",
+                    acesso: "00:1A:2B:3C:4D:5E",
+                    custo: 15,
+                    venda: 35
+                }
+            ];
+            salvarDados();
+        }
+        atualizarFinanceiro();
+    }
+    
+    // Salvar dados
+    function salvarDados() {
+        localStorage.setItem('super_gestor_db', JSON.stringify(clientes));
+    }
+    
+    // Mostrar toast
+    function mostrarToast(msg, erro = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.background = erro ? '#ff4757' : '#00ff88';
+        toast.style.color = erro ? '#fff' : '#000';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    // Trocar aba
+    function switchTab(tab) {
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        
+        document.getElementById(`panel-${tab}`).classList.add('active');
+        event.target.classList.add('active');
+        
+        if(tab === 'lista') {
+            renderizarLista();
+        }
+        if(tab === 'caixa') {
+            atualizarFinanceiro();
+        }
+    }
+    
+    // Salvar cliente
+    function salvarCliente() {
+        const id = document.getElementById('edit-id').value;
+        
+        if(!document.getElementById('nome').value.trim()) {
+            mostrarToast('❌ Digite o nome do cliente', true);
+            return;
+        }
+        
+        if(!document.getElementById('vencimento').value) {
+            mostrarToast('❌ Selecione a data de vencimento', true);
+            return;
+        }
+        
+        const cliente = {
+            id: id ? parseInt(id) : Date.now(),
+            nome: document.getElementById('nome').value,
+            whatsapp: document.getElementById('whatsapp').value.replace(/\D/g, ''),
+            vencimento: document.getElementById('vencimento').value,
+            app: document.getElementById('app').value,
+            servidor: document.getElementById('servidor').value,
+            acesso: document.getElementById('acesso').value,
+            custo: parseFloat(document.getElementById('custo').value) || 0,
+            venda: parseFloat(document.getElementById('venda').value) || 0
+        };
+        
+        if(id) {
+            const index = clientes.findIndex(c => c.id == id);
+            if(index !== -1) clientes[index] = cliente;
+            mostrarToast('✏️ Cliente atualizado!');
+        } else {
+            clientes.push(cliente);
+            mostrarToast('✅ Cliente cadastrado!');
+        }
+        
+        salvarDados();
+        limparFormulario();
+        atualizarFinanceiro();
+        
+        // Mudar para lista se não for edição
+        if(!id) {
+            switchTab('lista');
+        }
+    }
+    
+    // Limpar formulário
+    function limparFormulario() {
+        document.getElementById('edit-id').value = '';
+        document.getElementById('nome').value = '';
+        document.getElementById('whatsapp').value = '';
+        document.getElementById('vencimento').value = '';
+        document.getElementById('app').value = '';
+        document.getElementById('servidor').value = '';
+        document.getElementById('acesso').value = '';
+        document.getElementById('custo').value = '';
+        document.getElementById('venda').value = '';
+    }
+    
+    // Renderizar lista
+    function renderizarLista() {
+        const container = document.getElementById('lista-clientes');
+        
+        if(clientes.length === 0) {
+            container.innerHTML = '<div class="empty">📭 Nenhum cliente cadastrado</div>';
+            return;
+        }
+        
+        // Ordenar por vencimento
+        const ordenados = [...clientes].sort((a,b) => new Date(a.vencimento) - new Date(b.vencimento));
+        const hoje = new Date();
+        hoje.setHours(0,0,0,0);
+        
+        container.innerHTML = ordenados.map(c => {
+            const dataVenc = new Date(c.vencimento);
+            const diff = Math.ceil((dataVenc - hoje) / (1000*60*60*24));
+            let status = '';
+            let classe = '';
+            
+            if(diff < 0) {
+                status = `⚠️ VENCIDO (${formatarData(c.vencimento)})`;
+                classe = 'vencido';
+            } else if(diff === 0) {
+                status = '🔥 VENCE HOJE!';
+                classe = 'vencido';
+            } else if(diff <= 3) {
+                status = `⏰ Vence em ${diff} dias`;
+            } else {
+                status = `✅ Vence em ${diff} dias`;
+            }
+            
+            return `
+                <div class="card ${classe}">
+                    <h3>${c.nome}</h3>
+                    <p>📅 ${status}</p>
+                    <p>📺 ${c.app || 'N/A'} | 🖥️ ${c.servidor || 'N/A'}</p>
+                    <p>🔑 ${c.acesso || 'N/A'}</p>
+                    <p>💰 R$ ${c.venda.toFixed(2)}</p>
+                    <div class="card-actions">
+                        <button class="btn-card" style="border-color:#25d366; color:#25d366;" onclick="cobrarCliente(${c.id})">💬 COBRAR</button>
+                        <button class="btn-card" style="border-color:#54a0ff; color:#54a0ff;" onclick="renovarCliente(${c.id})">🔄 +1 MÊS</button>
+                        <button class="btn-card" style="border-color:#ffd700; color:#ffd700;" onclick="editarCliente(${c.id})">✏️</button>
+                        <button class="btn-card" style="border-color:#ff4757; color:#ff4757;" onclick="deletarCliente(${c.id})">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // Formatar data
+    function formatarData(data) {
+        if(!data) return '';
+        const partes = data.split('-');
+        return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+    
+    // Enviar WhatsApp
+    function enviarWhatsApp(numero, mensagem) {
+        let num = numero.replace(/\D/g, '');
+        if(num.length === 10) num = '55' + num;
+        if(num.length === 11 && !num.startsWith('55')) num = '55' + num;
+        
+        if(num.length < 12) {
+            mostrarToast('❌ Número inválido', true);
+            return false;
+        }
+        
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        const url = isMobile 
+            ? `whatsapp://send?phone=${num}&text=${encodeURIComponent(mensagem)}`
+            : `https://web.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(mensagem)}`;
+        
+        window.open(url, '_blank');
+        mostrarToast('📱 Abrindo WhatsApp...');
+        return true;
+    }
+    
+    // Cobrar cliente
+    function cobrarCliente(id) {
+        const cliente = clientes.find(c => c.id === id);
+        if(!cliente || !cliente.whatsapp) {
+            mostrarToast('❌ Cliente sem WhatsApp', true);
+            return;
+        }
+        
+        const mensagem = `🔔 *LEMBRETE DE VENCIMENTO* 🔔
+
+Olá *${cliente.nome}*! 👋
+
+Sua assinatura vence em *${formatarData(cliente.vencimento)}*
+
+💰 *Valor:* R$ ${cliente.venda.toFixed(2)}
+
+📌 *PIX PARA PAGAMENTO:*
+📱 Chave: 81993000463
+👤 Nome: Jhonattan Monteiro
+
+✅ Envie o comprovante após o pagamento.
+
+Obrigado! 🙏`;
+        
+        enviarWhatsApp(cliente.whatsapp, mensagem);
+    }
+    
+    // Renovar cliente
+    function renovarCliente(id) {
+        const cliente = clientes.find(c => c.id === id);
+        if(!cliente) return;
+        
+        if(confirm(`Renovar ${cliente.nome} por +1 mês?`)) {
+            const data = new Date(cliente.vencimento);
+            data.setMonth(data.getMonth() + 1);
+            const novaData = data.toISOString().split('T')[0];
+            cliente.vencimento = novaData;
+            
+            salvarDados();
+            renderizarLista();
+            atualizarFinanceiro();
+            
+            mostrarToast('✨ Cliente renovado!');
+            
+            if(cliente.whatsapp) {
+                const msg = `✅ *RENOVAÇÃO CONFIRMADA* ✅
+
+Olá *${cliente.nome}*!
+
+Sua assinatura foi renovada com sucesso! 🚀
+
+📅 *Novo vencimento:* ${formatarData(novaData)}
+
+Agradecemos pela confiança! 🙏`;
+                enviarWhatsApp(cliente.whatsapp, msg);
+            }
+        }
+    }
+    
+    // Editar cliente
+    function editarCliente(id) {
+        const cliente = clientes.find(c => c.id === id);
+        if(!cliente) return;
+        
+        document.getElementById('edit-id').value = cliente.id;
+        document.getElementById('nome').value = cliente.nome;
+        document.getElementById('whatsapp').value = cliente.whatsapp;
+        document.getElementById('vencimento').value = cliente.vencimento;
+        document.getElementById('app').value = cliente.app || '';
+        document.getElementById('servidor').value = cliente.servidor || '';
+        document.getElementById('acesso').value = cliente.acesso || '';
+        document.getElementById('custo').value = cliente.custo;
+        document.getElementById('venda').value = cliente.venda;
+        
+        switchTab('cadastro');
+        mostrarToast('✏️ Editando cliente...');
+    }
+    
+    // Deletar cliente
+    function deletarCliente(id) {
+        if(confirm('⚠️ Tem certeza que deseja excluir este cliente?')) {
+            clientes = clientes.filter(c => c.id !== id);
+            salvarDados();
+            renderizarLista();
+            atualizarFinanceiro();
+            mostrarToast('🗑️ Cliente removido');
+        }
+    }
+    
+    // Atualizar financeiro
+    function atualizarFinanceiro() {
+        let totalVendas = 0;
+        let totalCustos = 0;
+        
+        clientes.forEach(c => {
+            totalVendas += c.venda || 0;
+            totalCustos += c.custo || 0;
+        });
+        
+        document.getElementById('total-vendas').innerText = totalVendas.toFixed(2);
+        document.getElementById('total-custos').innerText = totalCustos.toFixed(2);
+        document.getElementById('total-lucro').innerText = (totalVendas - totalCustos).toFixed(2);
+    }
+    
+    // Recarregar sistema
+    function recarregarSistema() {
+        if(confirm('Recarregar o sistema?')) {
+            window.location.reload();
+        }
+    }
+    
+    // Inicializar
+    carregarDados();
+    renderizarLista();
+</script>
+</body>
+</html>
